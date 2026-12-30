@@ -95,7 +95,7 @@ Class ~
 Fields ~
 {ui} `(OverlookOptions.UI)` UI settings for the popup windows.
 {on_multiple}  `(Strategy)` when several LSP locations match: "first" (default), "select", or a function(items, open_fn). Unknown values warn and fall back to "first".
-{on_stack_empty} `(optional)` `(fun())` Optional function called when the last Overlook popup closes.
+{on_stack_empty} `(optional)` `(fun())` Optional function called when the last Overlook popup closes. For an inactive tab, the callback runs without entering that tab.
 
 ------------------------------------------------------------------------------
                                                       *overlook-config.defaults*

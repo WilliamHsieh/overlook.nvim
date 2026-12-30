@@ -15,7 +15,9 @@ local function setup_autocmd()
       end
       local w = require("overlook.window").find_by_popup_winid(winid)
       if w then
-        w:on_popup_closed(winid)
+        local ok, tab = pcall(vim.api.nvim_win_get_tabpage, winid)
+        local inactive = ok and tab ~= vim.api.nvim_get_current_tabpage()
+        w:on_popup_closed(winid, inactive, not ok)
       end
     end,
   })
