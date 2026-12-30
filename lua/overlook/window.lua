@@ -209,10 +209,10 @@ function Window:prune_invalid()
   end
 end
 
----WinClosed reconciliation: a popup window is already gone; bring the stack in sync.
----Always refocuses (the closed window was typically the focused one).
+---WinClosed reconciliation: bring the stack in sync and repair focus unless the close is in another tab.
 ---@param winid integer The closed popup's window id.
-function Window:on_popup_closed(winid)
+---@param inactive? boolean Whether the popup is in an inactive tab.
+function Window:on_popup_closed(winid, inactive)
   if self._reconcile_suspended then
     return -- a bulk op owns the stack right now; it does its own bookkeeping
   end
@@ -221,9 +221,13 @@ function Window:on_popup_closed(winid)
 
   local top = self.stack:top()
   if top and top:is_valid() then
-    top:focus()
+    if not inactive then
+      top:focus()
+    end
   else
-    pcall(api.nvim_set_current_win, self.winid)
+    if not inactive then
+      pcall(api.nvim_set_current_win, self.winid)
+    end
 
     local config = require("overlook.config").get()
     if type(config.on_stack_empty) == "function" then

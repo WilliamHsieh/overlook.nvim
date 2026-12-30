@@ -91,7 +91,7 @@ local M = {}
 ---
 ---@field ui OverlookOptions.UI UI settings for the popup windows.
 ---@field on_multiple OverlookOnMultiple Strategy when several LSP locations match: "first" (default), "select", or a function(items, open_fn). Unknown values warn and fall back to "first".
----@field on_stack_empty? fun() Optional function called when the last Overlook popup closes.
+---@field on_stack_empty? fun() Optional function called when the last Overlook popup closes. For an inactive tab, the callback runs without entering that tab.
 
 --- Default configuration options for overlook.nvim.
 ---
