@@ -212,7 +212,8 @@ end
 ---WinClosed reconciliation: bring the stack in sync and repair focus unless the close is in another tab.
 ---@param winid integer The closed popup's window id.
 ---@param inactive? boolean Whether the popup is in an inactive tab.
-function Window:on_popup_closed(winid, inactive)
+---@param tab_unknown? boolean Whether the popup's tab could not be read.
+function Window:on_popup_closed(winid, inactive, tab_unknown)
   if self._reconcile_suspended then
     return -- a bulk op owns the stack right now; it does its own bookkeeping
   end
@@ -220,12 +221,18 @@ function Window:on_popup_closed(winid, inactive)
   self:prune_invalid()
 
   local top = self.stack:top()
+  local destination = top and top:is_valid() and top.winid or self.winid
+  local may_focus = not inactive
+  if may_focus and tab_unknown then
+    local ok, tab = pcall(api.nvim_win_get_tabpage, destination)
+    may_focus = ok and tab == api.nvim_get_current_tabpage()
+  end
   if top and top:is_valid() then
-    if not inactive then
+    if may_focus then
       top:focus()
     end
   else
-    if not inactive then
+    if may_focus then
       pcall(api.nvim_set_current_win, self.winid)
     end
 

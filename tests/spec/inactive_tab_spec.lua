@@ -43,4 +43,47 @@ describe("inactive tab closure (OVN-35 and OVN-40)", function()
       require("overlook").setup {}
     end)
   end
+
+  for _, count in ipairs { 1, 2 } do
+    it("keeps focus when an earlier WinClosed listener removes a peek with " .. count .. " in the stack", function()
+      Window.instances = {}
+      local target
+      local group = api.nvim_create_augroup("OverlookEarlierCloseTest", { clear = true })
+      api.nvim_create_autocmd("WinClosed", {
+        group = group,
+        callback = function(args)
+          if tonumber(args.match) == target and api.nvim_win_is_valid(target) then
+            api.nvim_win_close(target, true)
+          end
+        end,
+      })
+      local calls = 0
+      require("overlook").setup {
+        on_stack_empty = function()
+          calls = calls + 1
+        end,
+      }
+      vim.cmd.tabnew()
+      local target_tab = api.nvim_get_current_tabpage()
+      local w = Window.current()
+      for _ = 1, count do
+        local buf = api.nvim_create_buf(false, true)
+        api.nvim_buf_set_lines(buf, 0, -1, false, { "peek target" })
+        target = w:open_popup({ target_bufnr = buf, lnum = 1, col = 1 }).winid
+      end
+      vim.cmd.tabprevious()
+      local active_tab = api.nvim_get_current_tabpage()
+      local active_win = api.nvim_get_current_win()
+      api.nvim_exec_autocmds("WinClosed", { pattern = tostring(target) })
+      assert.is_false(api.nvim_win_is_valid(target))
+      assert.are.equal(active_tab, api.nvim_get_current_tabpage())
+      assert.are.equal(active_win, api.nvim_get_current_win())
+      assert.are.equal(count - 1, w.stack:size())
+      assert.are.equal(1, #w.stack.trash)
+      assert.are.equal(count == 1 and 1 or 0, calls)
+      api.nvim_del_augroup_by_id(group)
+      vim.cmd("tabclose " .. api.nvim_tabpage_get_number(target_tab))
+      require("overlook").setup {}
+    end)
+  end
 end)

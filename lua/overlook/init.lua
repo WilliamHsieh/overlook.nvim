@@ -17,7 +17,7 @@ local function setup_autocmd()
       if w then
         local ok, tab = pcall(vim.api.nvim_win_get_tabpage, winid)
         local inactive = ok and tab ~= vim.api.nvim_get_current_tabpage()
-        w:on_popup_closed(winid, inactive)
+        w:on_popup_closed(winid, inactive, not ok)
       end
     end,
   })
